@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to this project are documented here. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+- Project skeleton: uv project, package layout, ruff, pyright and pytest configuration.
+- Local PostgreSQL with pgvector in Docker Compose, and dbmate migrations.
+- Initial schema: `story` and `story_embedding`.
+- Test harness with a throwaway database per test session, fictional fixture stories and schema tests.
+- CI on GitHub Actions: lint, format check, type check, migrations up and down, and tests.
+- Architecture decision records 0001 to 0003.
