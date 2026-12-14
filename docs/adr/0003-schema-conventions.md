@@ -12,6 +12,7 @@ These conventions are shared by all of the owner's projects. This record lists t
 - Primary key `<prefix>_id uuid NOT NULL DEFAULT uuidv7()` on every table. Natural keys go in their own column with a UNIQUE constraint.
 - `updated_at` is kept current by the shared trigger function `set_updated_at()`, which leaves it alone when nothing else changed. The check is in the function, not in the trigger's WHEN clause, because PostgreSQL rejects WHEN conditions that refer to generated columns.
 - Every constraint and index is named `<table>_<what>_<kind>`, where `<kind>` is `pkey`, `key`, `fkey`, `check`, `idx` or `trg`.
+- Migrations are short, one change per file (one table, function or extension), with descriptive names after the timestamp: `create_table_story`, `add_column_story_<name>`.
 - Migrations may be edited until merged to main; after that, every change is a new migration. Each is checked with up, down and up again.
 
 ## Prefixes

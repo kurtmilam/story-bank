@@ -45,7 +45,10 @@ jobs:
         run: uv run ruff format --check
       - name: Type check
         run: uv run pyright
-      - name: Migrate up, down and up
-        run: dbmate --wait up && dbmate down && dbmate up
+      - name: Migrate up, all the way down, and up
+        run: |
+          dbmate --wait up
+          for migration in migrations/*.sql; do dbmate down; done
+          dbmate up
       - name: Test
         run: uv run pytest

@@ -4,7 +4,7 @@
 - pyright is strict on `src/`. Avoid `# pyright: ignore`; fix the types instead.
 - Database access uses psycopg 3 with plain SQL, no ORM. Queries are literal strings or built with `psycopg.sql`, never with string formatting.
 - Schema conventions: `docs/adr/0003-schema-conventions.md` (prefixes, meta columns, UUIDv7 keys, constraint names). Add each new table's prefix to the list there.
-- Migrations: plain SQL in `migrations/`, created with `dbmate new <name>`, each with a down section, checked with `dbmate up`, `dbmate down` and `dbmate up`. Don't edit a migration once it is merged to main.
+- Migrations: plain SQL in `migrations/`, one change per file, created with `dbmate new <action>_<object>` (e.g. `create_table_story`), each with a down section, checked with `dbmate up`, `dbmate down` and `dbmate up`. Don't edit a migration once it is merged to main.
 - Tests run against a throwaway database (`tests/conftest.py`); use the `conn` fixture, whose work is rolled back. Fixture stories are made up; keep them that way.
 - No real story data, personal data or secrets in the repository: `.env`, `data/` and snapshot folders are ignored.
 - Record design decisions as ADRs in `docs/adr/`, and user-facing changes in `CHANGELOG.md` under "Unreleased".

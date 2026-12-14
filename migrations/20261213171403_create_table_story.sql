@@ -1,28 +1,7 @@
--- Initial schema: stories and their embeddings.
+-- One row per story from the story bank.
 -- Conventions: docs/adr/0003-schema-conventions.md
 
 -- migrate:up
-
-CREATE EXTENSION IF NOT EXISTS vector;
-
--- Keeps updated_at current. Attached to every table as a BEFORE UPDATE trigger.
--- Leaves updated_at alone when nothing else changed. Generated columns are left
--- out of the comparison: in a BEFORE trigger they are not computed yet.
-CREATE FUNCTION set_updated_at() RETURNS trigger
-LANGUAGE plpgsql AS $$
-DECLARE
-    ignored text[];
-BEGIN
-    SELECT coalesce(array_agg(attname), '{}') || '{updated_at}'
-      INTO ignored
-      FROM pg_attribute
-     WHERE attrelid = TG_RELID AND attnum > 0 AND NOT attisdropped AND attgenerated <> '';
-    IF (to_jsonb(NEW) - ignored) IS DISTINCT FROM (to_jsonb(OLD) - ignored) THEN
-        NEW.updated_at := now();
-    END IF;
-    RETURN NEW;
-END;
-$$;
 
 CREATE TABLE story (
     created_at        timestamptz NOT NULL DEFAULT now(),
@@ -83,40 +62,6 @@ CREATE TRIGGER story_updated_at_trg
     FOR EACH ROW
     EXECUTE FUNCTION set_updated_at();
 
-CREATE TABLE story_embedding (
-    created_at timestamptz NOT NULL DEFAULT now(),
-    updated_at timestamptz NOT NULL DEFAULT now(),
-    ste_id     uuid NOT NULL DEFAULT uuidv7(),
-
-    sto_id     uuid NOT NULL,
-    -- The embedding model's name, e.g. "text-embedding-3-small".
-    ste_model  text NOT NULL,
-    -- Untyped, because each model has its own dimension; checked per model below.
-    ste_vector vector NOT NULL,
-
-    CONSTRAINT story_embedding_pkey PRIMARY KEY (ste_id),
-    CONSTRAINT story_embedding_story_fkey
-        FOREIGN KEY (sto_id) REFERENCES story (sto_id) ON DELETE CASCADE,
-    CONSTRAINT story_embedding_story_model_key UNIQUE (sto_id, ste_model),
-    -- One condition per model. Add a model by replacing this constraint in a new migration.
-    CONSTRAINT story_embedding_vector_dims_check CHECK (
-        ste_model = 'text-embedding-3-small' AND vector_dims(ste_vector) = 1536
-    )
-);
-
-COMMENT ON TABLE story_embedding IS 'prefix: ste';
-
--- No vector index yet: an exact scan is fast at this size and finds every match.
--- Add a partial HNSW index per model when the recall@5 eval shows it is needed.
-
-CREATE TRIGGER story_embedding_updated_at_trg
-    BEFORE UPDATE ON story_embedding
-    FOR EACH ROW
-    EXECUTE FUNCTION set_updated_at();
-
 -- migrate:down
 
-DROP TABLE story_embedding;
 DROP TABLE story;
-DROP FUNCTION set_updated_at();
-DROP EXTENSION IF EXISTS vector;
