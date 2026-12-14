@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:1.0.0-pg19
+        env:
+          POSTGRES_USER: story
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: story_bank
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U story -d story_bank"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgres://story:ci-only-password@127.0.0.1:5432/story_bank?sslmode=disable
+      DBMATE_MIGRATIONS_DIR: ./migrations
+      DBMATE_NO_DUMP_SCHEMA: "true"
+      DBMATE_VERSION: v2.39.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Install dbmate
+        run: |
+          sudo curl -fsSL -o /usr/local/bin/dbmate \
+            "https://github.com/amacneil/dbmate/releases/download/${DBMATE_VERSION}/dbmate-linux-amd64"
+          sudo chmod +x /usr/local/bin/dbmate
+      - name: Lint
+        run: uv run ruff check
+      - name: Check formatting
+        run: uv run ruff format --check
+      - name: Type check
+        run: uv run pyright
+      - name: Migrate up, all the way down, and up
+        run: |
+          dbmate --wait up
+          for migration in migrations/*.sql; do dbmate down; done
+          dbmate up
+      - name: Test
+        run: uv run pytest
