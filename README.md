@@ -37,6 +37,7 @@ uv run pytest               # run the tests
 | `uv run ruff check` | Lint |
 | `uv run ruff format` | Format (`--check` only reports) |
 | `uv run pyright` | Type check (strict on `src/`) |
+| `uv run squawk migrations/*.sql` | Lint the migrations |
 | `uv run pytest` | Run the tests against a throwaway database |
 | `dbmate up` | Apply pending migrations |
 | `dbmate down` | Roll back the latest migration |

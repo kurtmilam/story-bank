@@ -45,6 +45,8 @@ jobs:
         run: uv run ruff format --check
       - name: Type check
         run: uv run pyright
+      - name: Lint migrations
+        run: uv run squawk migrations/*.sql
       - name: Migrate up, all the way down, and up
         run: |
           dbmate --wait up

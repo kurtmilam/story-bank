@@ -1,0 +1,10 @@
+# squawk: linter for PostgreSQL migrations (https://squawkhq.com).
+pg_version = "19.0"
+# dbmate runs each migration file in a transaction unless it says transaction:false.
+assume_in_transaction = true
+excluded_rules = [
+  # These rules guard against integer ID columns overflowing. Our IDs are UUIDs, and
+  # small integers elsewhere (such as years) are deliberate.
+  "prefer-bigint-over-smallint",
+  "prefer-bigint-over-int",
+]
