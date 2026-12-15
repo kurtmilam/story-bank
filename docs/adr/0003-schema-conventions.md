@@ -14,6 +14,11 @@ These conventions are shared by all of the owner's projects. This record lists t
 - Every constraint and index is named `<table>_<what>_<kind>`, where `<kind>` is `pkey`, `key`, `fkey`, `check`, `idx` or `trg`.
 - Migrations are short, one change per file (one table, function or extension), with descriptive names after the timestamp: `create_table_story`, `add_column_story_<name>`.
 - Migrations may be edited until merged to main; after that, every change is a new migration. Each is checked with up, down and up again.
+- Column types: `NOT NULL` unless null has a meaning; `text` rather than `varchar(n)`; `timestamptz`; `numeric` for exact amounts; no enum types.
+- Every foreign key column is indexed and states its `ON DELETE` behaviour. A table referring to the same table twice puts the role in front of the key: `parent_sto_id`.
+- Each migration sets `lock_timeout` and `statement_timeout` first. Down sections are for development and CI only; a production rollback is a new migration.
+- Migrations are linted with squawk in CI (`.squawk.toml`). Drops in down sections carry a `-- squawk-ignore` comment.
+- Against tables with data: `CREATE INDEX CONCURRENTLY` in its own migration (`transaction:false`), constraints added `NOT VALID` then validated, renames done by expand and contract.
 
 ## Prefixes
 | Table | Prefix |

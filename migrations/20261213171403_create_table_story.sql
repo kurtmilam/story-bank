@@ -3,6 +3,9 @@
 
 -- migrate:up
 
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '30s';
+
 CREATE TABLE story (
     created_at        timestamptz NOT NULL DEFAULT now(),
     updated_at        timestamptz NOT NULL DEFAULT now(),
@@ -64,4 +67,8 @@ CREATE TRIGGER story_updated_at_trg
 
 -- migrate:down
 
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '30s';
+
+-- squawk-ignore ban-drop-table
 DROP TABLE story;

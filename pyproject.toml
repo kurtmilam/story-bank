@@ -17,6 +17,7 @@ dev = [
     "pyright>=1.1.414",
     "pytest>=9",
     "ruff>=0.17",
+    "squawk-cli>=2.75.0",
 ]
 
 [build-system]

@@ -3,6 +3,9 @@
 
 -- migrate:up
 
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '30s';
+
 -- Keeps updated_at current. Attached to every table as a BEFORE UPDATE trigger.
 -- Leaves updated_at alone when nothing else changed. Generated columns are left
 -- out of the comparison: in a BEFORE trigger they are not computed yet.
@@ -24,4 +27,8 @@ $$;
 
 -- migrate:down
 
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '30s';
+
+-- squawk-ignore ban-drop-function
 DROP FUNCTION set_updated_at();
