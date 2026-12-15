@@ -1,0 +1,36 @@
+name: Migration edits
+
+# Fails a pull request that modifies, renames or deletes a migration that already
+# exists on the base branch; new migrations pass. See ADR 0003.
+# - Off until the repository variable MIGRATIONS_LOCKED is "true": set it once a
+#   database other than a local or CI one has run the migrations.
+# - A pull request labelled "edit-migrations" skips the check, as a visible exception.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  existing-migrations-unchanged:
+    if: >-
+      vars.MIGRATIONS_LOCKED == 'true'
+      && !contains(github.event.pull_request.labels.*.name, 'edit-migrations')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check that existing migrations are unchanged
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          changed=$(git diff --name-status --diff-filter=MDR "origin/${BASE_REF}...HEAD" -- migrations/)
+          if [ -n "$changed" ]; then
+            echo "::error::Existing migrations were changed. Add a new migration instead, or label the pull request edit-migrations for an agreed exception."
+            echo "$changed"
+            exit 1
+          fi
+          echo "No existing migration was changed."
