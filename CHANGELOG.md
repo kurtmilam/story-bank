@@ -12,4 +12,5 @@ All notable changes to this project are documented here. The format is based on
 - Test harness with a throwaway database per test session, fictional fixture stories and schema tests.
 - CI on GitHub Actions: lint, format check, type check, migrations up and down, and tests.
 - Architecture decision records 0001 to 0003.
+- CI check against edits to existing migrations, off until `MIGRATIONS_LOCKED` is set.
 - Migration linting with squawk in CI; migrations set lock and statement timeouts.
