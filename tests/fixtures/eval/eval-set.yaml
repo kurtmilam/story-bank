@@ -1,0 +1,54 @@
+# Made-up evaluation set against the fictional stories in tests/fixtures/stories/.
+version: 1
+created: 2026-12-21
+snapshot: 2026-12-20
+note: Fictional; companies, requirements and stories are made up.
+rows:
+  - id: E01
+    requirement: Strong PostgreSQL skills, including query optimisation
+    language: en
+    source: maple-freight-backend-lead R1
+    type: must
+    relevant:
+      - {story: AC-01, grade: strong}
+      - {story: GL-01, grade: partial}
+      - {story: TH-02, grade: partial}
+  - id: E02
+    requirement: Experience designing and running HTTP APIs in Python
+    language: en
+    source: maple-freight-backend-lead R2
+    type: must
+    relevant:
+      - {story: GL-03, grade: strong}
+      - {story: GL-02, grade: partial}
+  - id: E03
+    requirement: Erfahrung in der fachlichen Führung und im Mentoring von Entwicklerinnen und Entwicklern
+    language: de
+    source: bergblick-teamleitung R1
+    type: must
+    relevant:
+      - {story: AC-02, grade: strong}
+      - {story: TH-01, grade: partial}
+  - id: E04
+    requirement: Sicherer Umgang mit Datenschutzanforderungen im Gesundheitswesen
+    language: de
+    source: bergblick-teamleitung R4
+    type: nice
+    relevant:
+      - {story: TH-03, grade: strong}
+  - id: E05
+    requirement: You stay calm when production is on fire
+    language: en
+    source: lantern-pay-staff-engineer R3
+    type: "-"
+    relevant:
+      - {story: AC-03, grade: strong}
+      - {story: AC-02, grade: partial}
+  - id: E06
+    requirement: Track record of improving CI pipelines and developer productivity
+    language: en
+    source: lantern-pay-staff-engineer R5
+    type: nice
+    relevant:
+      - {story: TH-02, grade: strong}
+      - {story: GL-02, grade: partial}

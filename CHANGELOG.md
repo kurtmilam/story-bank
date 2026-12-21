@@ -14,3 +14,4 @@ All notable changes to this project are documented here. The format is based on
 - Architecture decision records 0001 to 0003.
 - CI check against edits to existing migrations, off until `MIGRATIONS_LOCKED` is set.
 - Migration linting with squawk in CI; migrations set lock and statement timeouts.
+- Evaluation set and search-run file formats, checked by `story-bank eval validate` (ADR 0004).
