@@ -7,7 +7,7 @@ import pytest
 
 from story_search.cli import main
 from story_search.eval.loader import InvalidFileError, load_eval_set, load_search_run
-from story_search.eval.validate import story_ids_in, validate_files
+from story_search.eval.validate import find_story_files, validate_files
 
 from conftest import FIXTURES_DIR
 
@@ -152,7 +152,40 @@ def test_stories_without_a_file_are_reported(broken: Breaker) -> None:
 def test_story_file_names_match_in_any_case(tmp_path: Path) -> None:
     for name in ["AC-01-cut-latency.md", "gl-02-api-contracts.MD", "TH-03.md", "README.md"]:
         (tmp_path / name).touch()
-    assert story_ids_in(tmp_path) == {"AC-01", "GL-02", "TH-03"}
+    assert find_story_files(tmp_path).keys() == {("AC", 1), ("GL", 2), ("TH", 3)}
+
+
+@pytest.fixture
+def snapshot(tmp_path: Path) -> Path:
+    """The fixture stories laid out like a real snapshot: nested, lower case, padded numbers."""
+    folder = tmp_path / "snapshot"
+    for story in STORIES_DIR.glob("*.md"):
+        prefix, number = story.stem.lower().split("-")
+        target = folder / prefix / "team" / f"{prefix}-{int(number):03}-made-up-title.md"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.touch()
+    for other in ["index.md", "ac/context.md", "ac/team/index.md"]:
+        (folder / other).touch()
+    return folder
+
+
+def test_nested_and_padded_story_files_match(snapshot: Path) -> None:
+    assert len(find_story_files(snapshot)) == 9
+    assert problems(SET_FILE, RUN_FILE, stories=snapshot) == []
+
+
+def test_story_numbers_compare_by_value(broken: Breaker, snapshot: Path) -> None:
+    assert problems(broken(SET_FILE, "story: AC-01", "story: AC-001"), stories=snapshot) == []
+    found = problems(broken(SET_FILE, "story: AC-01", "story: AC-10"), stories=snapshot)
+    assert found == ["row E01: relevant.0.story: no story file for AC-10"]
+
+
+def test_two_files_for_one_story_are_a_problem(snapshot: Path) -> None:
+    first = snapshot / "ac" / "team" / "ac-001-made-up-title.md"
+    second = snapshot / "gl" / "AC-01-copy.md"
+    second.touch()
+    found = validate_files(SET_FILE, [], snapshot)
+    assert [str(problem) for problem in found] == [f"{second}: same story as {first} (AC-01)"]
 
 
 def test_a_folder_without_stories_is_a_problem(tmp_path: Path) -> None:

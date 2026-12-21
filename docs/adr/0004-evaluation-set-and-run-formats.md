@@ -41,7 +41,12 @@ One YAML file per run, named `YYYY-MM-DD-<method>.yaml`. Example: `tests/fixture
 - A run is pinned to a story snapshot and a set version. Both must equal the set's, and the run must have a result for every row of the set. Otherwise two runs could differ because the stories or the rows did, not the search.
 
 ### Validation
-`story-bank eval validate SET [--run RUN]... [--stories DIR]`, a console script built with argparse; later commands can join it. It lists every problem it can find with file, row and field, and exits with 0 (valid), 1 (problems) or 2 (wrong usage). `--stories` also checks that each story ID has a file named `<ID>-*.md` in a snapshot folder, in upper or lower case; `<ID>.md`, as in the test fixtures, counts too.
+`story-bank eval validate SET [--run RUN]... [--stories DIR]`, a console script built with argparse; later commands can join it. It lists every problem it can find with file, row and field, and exits with 0 (valid), 1 (problems) or 2 (wrong usage).
+
+`--stories` also checks that each story ID has a file in a snapshot folder:
+- It searches the folder and its subfolders for files named `<ID>-*.md`, or `<ID>.md` as in the test fixtures. Other files, such as `index.md`, are ignored.
+- IDs are compared by prefix, in upper or lower case, and by the number's value: snapshot files pad the number to three digits (`ac-001-….md`), the YAML files don't have to (`AC-01`).
+- Two files for the same story are an error, whether or not the set or a run uses that story.
 
 ### Metric
 Recall@5: for each row, the number of its relevant stories in the top five, divided by the number of its relevant stories or by five, whichever is smaller. The result is the average over all rows. The cap keeps a perfect score possible for rows with more than five relevant stories. Both grades count the same for now; they are kept so that a weighted score can be added without labelling again.

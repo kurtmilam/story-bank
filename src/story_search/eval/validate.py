@@ -1,10 +1,13 @@
 """Checks that need more than one file: a run against its set, and IDs against a snapshot."""
 
 import re
+from collections.abc import Set
 from pathlib import Path
 
 from story_search.eval.loader import InvalidFileError, Problem, load_eval_set, load_search_run
 from story_search.eval.models import EvalSet, SearchRun
+
+type StoryKey = tuple[str, int]
 
 _STORY_FILE = re.compile(r"([a-z]{2,}-[0-9]{2,})(-.*)?\.md", re.IGNORECASE)
 
@@ -14,12 +17,15 @@ def validate_files(
 ) -> list[Problem]:
     """Every problem found in the set, the runs and, if a folder is given, their story IDs."""
     problems: list[Problem] = []
-    known: set[str] | None = None
+    known: Set[StoryKey] | None = None
     if stories_dir is not None:
         try:
-            known = story_ids_in(stories_dir)
+            files = find_story_files(stories_dir)
         except InvalidFileError as error:
             problems += error.problems
+        else:
+            known = files.keys()
+            problems += check_story_files(files)
 
     eval_set: EvalSet | None = None
     try:
@@ -67,32 +73,53 @@ def check_run(path: Path, run: SearchRun, eval_set: EvalSet) -> list[Problem]:
     return problems
 
 
-def check_set_stories(path: Path, eval_set: EvalSet, known: set[str]) -> list[Problem]:
+def check_set_stories(path: Path, eval_set: EvalSet, known: Set[StoryKey]) -> list[Problem]:
     return [
         Problem(path, f"no story file for {item.story}", row.id, f"relevant.{index}.story")
         for row in eval_set.rows
         for index, item in enumerate(row.relevant)
-        if item.story not in known
+        if story_key(item.story) not in known
     ]
 
 
-def check_run_stories(path: Path, run: SearchRun, known: set[str]) -> list[Problem]:
+def check_run_stories(path: Path, run: SearchRun, known: Set[StoryKey]) -> list[Problem]:
     return [
         Problem(path, f"no story file for {story}", result.row, f"stories.{index}")
         for result in run.results
         for index, story in enumerate(result.stories)
-        if story not in known
+        if story_key(story) not in known
     ]
 
 
-def story_ids_in(folder: Path) -> set[str]:
-    """IDs of the files named "<ID>-*.md" or "<ID>.md" directly in the folder, in upper case."""
-    try:
-        names = [path.name for path in folder.iterdir()]
-    except OSError as error:
-        raise InvalidFileError([Problem(folder, error.strerror or str(error))]) from error
-    matches = (_STORY_FILE.fullmatch(name) for name in names)
-    ids = {match[1].upper() for match in matches if match}
-    if not ids:
+def story_key(story_id: str) -> StoryKey:
+    """Prefix and number, so AC-01, AC-001 and ac-001 are the same story."""
+    prefix, number = story_id.split("-")
+    return prefix.upper(), int(number)
+
+
+def find_story_files(folder: Path) -> dict[StoryKey, list[Path]]:
+    """Files named "<ID>-*.md" or "<ID>.md" in the folder and its subfolders, by story."""
+
+    def fail(error: OSError) -> None:
+        path = Path(error.filename) if error.filename else folder
+        raise InvalidFileError([Problem(path, error.strerror or str(error))]) from error
+
+    files: dict[StoryKey, list[Path]] = {}
+    for directory, _, names in folder.walk(on_error=fail):
+        for name in names:
+            if match := _STORY_FILE.fullmatch(name):
+                files.setdefault(story_key(match[1]), []).append(directory / name)
+    if not files:
         raise InvalidFileError([Problem(folder, 'no story files named "<ID>-*.md"')])
-    return ids
+    return files
+
+
+def check_story_files(files: dict[StoryKey, list[Path]]) -> list[Problem]:
+    """Each story must have only one file."""
+    problems: list[Problem] = []
+    for (prefix, number), paths in sorted(files.items()):
+        first, *others = sorted(paths)
+        problems += [
+            Problem(path, f"same story as {first} ({prefix}-{number:02})") for path in others
+        ]
+    return problems
