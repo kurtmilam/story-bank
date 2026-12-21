@@ -41,7 +41,7 @@ uv run pytest               # run the tests
 | `uv run pyright` | Type check (strict on `src/`) |
 | `uv run squawk migrations/*.sql` | Lint the migrations |
 | `uv run pytest` | Run the tests against a throwaway database |
-| `uv run story-bank eval validate <set>` | Check an evaluation set; `--run <run>` (repeatable) also checks run files against it, `--stories <folder>` that every story ID has a file |
+| `uv run story-bank eval validate <set>` | Check an evaluation set; `--run <run>` (repeatable) also checks run files against it, `--stories <folder>` that every story ID has exactly one file in the folder or its subfolders |
 | `dbmate up` | Apply pending migrations |
 | `dbmate down` | Roll back the latest migration |
 | `dbmate status` | List applied and pending migrations |

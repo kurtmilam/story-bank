@@ -44,6 +44,7 @@ def _parser() -> argparse.ArgumentParser:
         "--stories",
         type=Path,
         metavar="DIR",
-        help='also check that every story ID has a file named "<ID>-*.md" in this folder',
+        help='also check that every story ID has one file named "<ID>-*.md" in this folder'
+        " or its subfolders; numbers may be padded",
     )
     return parser
