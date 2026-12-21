@@ -8,7 +8,9 @@ Work in progress: this is the skeleton (tooling, database, schema and tests).
 Nothing searches yet.
 
 The story bank itself is private and is never stored in this repository. Tests use
-made-up fixture stories in `tests/fixtures/stories/`.
+made-up fixture stories in `tests/fixtures/stories/`. The real
+evaluation set and search runs stay outside the repository too; their formats are in
+[ADR 0004](docs/adr/0004-evaluation-set-and-run-formats.md).
 
 The repository is called `story-bank`; the Python package is `story_search`.
 
@@ -39,6 +41,7 @@ uv run pytest               # run the tests
 | `uv run pyright` | Type check (strict on `src/`) |
 | `uv run squawk migrations/*.sql` | Lint the migrations |
 | `uv run pytest` | Run the tests against a throwaway database |
+| `uv run story-bank eval validate <set>` | Check an evaluation set; `--run <run>` (repeatable) also checks run files against it, `--stories <folder>` that every story ID has a file |
 | `dbmate up` | Apply pending migrations |
 | `dbmate down` | Roll back the latest migration |
 | `dbmate status` | List applied and pending migrations |

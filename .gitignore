@@ -19,6 +19,9 @@ data/
 snapshot/
 snapshots/
 
+# Real evaluation sets and runs live outside the repository (ADR 0004)
+/eval/
+
 # Editors and OS
 .DS_Store
 .idea/
