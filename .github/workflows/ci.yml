@@ -16,14 +16,18 @@ jobs:
       DBMATE_MIGRATIONS_DIR: ./migrations
       DBMATE_NO_DUMP_SCHEMA: "true"
       # Dependabot doesn't update this: check it by hand when the monthly pull requests come in.
+      # The checksum is the SHA-256 of that release's dbmate-linux-amd64: change both together.
       DBMATE_VERSION: v2.39.0
+      DBMATE_SHA256: a11ed8783821c7b43bb00b5e9a25ff01114826576077c496907830d691ed7b5c
       # Read by compose.yaml; must match DATABASE_URL.
       POSTGRES_USER: story
       POSTGRES_PASSWORD: ci-only-password
       POSTGRES_DB: story_bank
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install dependencies
         run: uv sync --locked
       # The image comes from compose.yaml, so Dependabot's image updates are tested.
@@ -31,9 +35,10 @@ jobs:
         run: docker compose up -d --wait
       - name: Install dbmate
         run: |
-          sudo curl -fsSL -o /usr/local/bin/dbmate \
+          curl -fsSL -o "$RUNNER_TEMP/dbmate" \
             "https://github.com/amacneil/dbmate/releases/download/${DBMATE_VERSION}/dbmate-linux-amd64"
-          sudo chmod +x /usr/local/bin/dbmate
+          echo "${DBMATE_SHA256}  $RUNNER_TEMP/dbmate" | sha256sum --check --strict
+          sudo install -m 755 "$RUNNER_TEMP/dbmate" /usr/local/bin/dbmate
       - name: Lint
         run: uv run ruff check
       - name: Check formatting
@@ -47,5 +52,5 @@ jobs:
           dbmate --wait up
           for migration in migrations/*.sql; do dbmate down; done
           dbmate up
-      - name: Test
-        run: uv run pytest
+      - name: Test with branch coverage
+        run: uv run pytest --cov

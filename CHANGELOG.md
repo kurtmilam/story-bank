@@ -18,3 +18,11 @@ All notable changes to this project are documented here. The format is based on
 - `story-bank eval validate --stories` searches subfolders, ignores zero-padding in story numbers and reports two files for the same story.
 - Monthly grouped Dependabot updates for Python packages, GitHub Actions and the Docker image; CI starts the database from `compose.yaml` and runs once per push.
 - Security policy (`SECURITY.md`): vulnerabilities are reported privately through GitHub, and only the latest `main` is supported.
+- Branch coverage of `src/` in CI, failing below 80% (pytest-cov).
+
+### Changed
+- The fixture stories and evaluation files use invented companies called "Example …", with new story codes (`CL`, `LO`, `RO`); a notice says that they are fictional.
+- Dependencies are taken only once they are 7 days old: `exclude-newer` for uv, `cooldown` for Dependabot. `types-pyyaml` goes back to 6.0.12.20261206 for this.
+
+### Security
+- GitHub Actions are pinned to full commit SHAs, checkouts don't keep their credentials, and CI checks the dbmate download against a checksum.

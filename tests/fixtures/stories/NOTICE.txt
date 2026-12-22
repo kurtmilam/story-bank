@@ -1,0 +1,5 @@
+All stories in this folder are fictional. The companies, people, projects,
+figures and dates are invented for the tests, and the stories describe nobody's
+career.
+
+This notice isn't a .md file because the tests read every .md file here as a story.

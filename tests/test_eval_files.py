@@ -50,11 +50,11 @@ def test_loaded_files_keep_their_values() -> None:
     assert eval_set.rows[0].relevant[1].grade == "partial"
 
     run = load_search_run(RUN_FILE)
-    assert run.results[1].stories == ["GL-03", "GL-02", "AC-01", "GL-01", "TH-02"]
+    assert run.results[1].stories == ["LO-03", "LO-02", "CL-01", "LO-01", "RO-02"]
     assert run.results[0].skipped_non_story_hits is None
 
 
-E04_RELEVANT = "relevant:\n      - {story: TH-03, grade: strong}"
+E04_RELEVANT = "relevant:\n      - {story: RO-03, grade: strong}"
 
 
 @pytest.mark.parametrize(
@@ -79,11 +79,11 @@ E04_RELEVANT = "relevant:\n      - {story: TH-03, grade: strong}"
         ("lead R1", "lead", "row E01: source: String should match pattern"),
         ("type: must", "type: maybe", "row E01: type: Input should be 'must', 'nice' or '-'"),
         (E04_RELEVANT, "relevant: []", "row E04: relevant: List should have at least 1 item"),
-        ("story: GL-01", "story: AC-01", "row E01: relevant: duplicate story: AC-01"),
-        ("story: AC-01", "story: ac-1", "row E01: relevant.0.story: String should match pattern"),
+        ("story: LO-01", "story: CL-01", "row E01: relevant: duplicate story: CL-01"),
+        ("story: CL-01", "story: cl-1", "row E01: relevant.0.story: String should match pattern"),
         (
-            "AC-01, grade: strong",
-            "AC-01, grade: weak",
+            "CL-01, grade: strong",
+            "CL-01, grade: weak",
             "row E01: relevant.0.grade: Input should be 'strong' or 'partial'",
         ),
         ('type: "-"', "type: -", 'needs quotes: type: "-"'),
@@ -105,11 +105,11 @@ def test_broken_sets_are_rejected(broken: Breaker, old: str, new: str, expected:
         ("snapshot: 2026-12-20\n", "", "snapshot: Field required"),
         ("set_version: 1\n", "", "set_version: Field required"),
         ("note: Fictional", "remark: Fictional", "remark: Extra inputs are not permitted"),
-        ("[AC-03]", "[AC-3]", "row E05: stories.0: String should match pattern"),
-        ("[TH-02, AC-01]", "[TH-02, TH-02]", "row E06: stories: duplicate story: TH-02"),
+        ("[CL-03]", "[CL-3]", "row E05: stories.0: String should match pattern"),
+        ("[RO-02, CL-01]", "[RO-02, RO-02]", "row E06: stories: duplicate story: RO-02"),
         (
-            "GL-01, TH-02], skipped",
-            "GL-01, TH-02, TH-01], skipped",
+            "LO-01, RO-02], skipped",
+            "LO-01, RO-02, RO-01], skipped",
             "row E02: stories: List should have at most 5 items",
         ),
         (
@@ -120,7 +120,7 @@ def test_broken_sets_are_rejected(broken: Breaker, old: str, new: str, expected:
         ("row: E02", "row: E01", "duplicate row: E01"),
         ("set_version: 1", "set_version: 2", "set_version: is 2, but the set is version 1"),
         ("snapshot: 2026-12-20", "snapshot: 2026-12-19", "snapshot: is 2026-12-19, but the set"),
-        ("  - {row: E05, stories: [AC-03]}\n", "", "row E05: missing from the run"),
+        ("  - {row: E05, stories: [CL-03]}\n", "", "row E05: missing from the run"),
         (
             "  - {row: E06",
             "  - {row: E07, stories: []}\n  - {row: E06",
@@ -141,8 +141,8 @@ def test_every_problem_is_reported(broken: Breaker) -> None:
 
 
 def test_stories_without_a_file_are_reported(broken: Breaker) -> None:
-    set_file = broken(SET_FILE, "story: AC-01", "story: ZZ-99")
-    run_file = broken(RUN_FILE, "[AC-03]", "[ZZ-98]")
+    set_file = broken(SET_FILE, "story: CL-01", "story: ZZ-99")
+    run_file = broken(RUN_FILE, "[CL-03]", "[ZZ-98]")
     assert problems(set_file, run_file, stories=STORIES_DIR) == [
         "row E01: relevant.0.story: no story file for ZZ-99",
         "row E05: stories.0: no story file for ZZ-98",
@@ -150,9 +150,9 @@ def test_stories_without_a_file_are_reported(broken: Breaker) -> None:
 
 
 def test_story_file_names_match_in_any_case(tmp_path: Path) -> None:
-    for name in ["AC-01-cut-latency.md", "gl-02-api-contracts.MD", "TH-03.md", "README.md"]:
+    for name in ["CL-01-cut-latency.md", "lo-02-api-contracts.MD", "RO-03.md", "README.md"]:
         (tmp_path / name).touch()
-    assert find_story_files(tmp_path).keys() == {("AC", 1), ("GL", 2), ("TH", 3)}
+    assert find_story_files(tmp_path).keys() == {("CL", 1), ("LO", 2), ("RO", 3)}
 
 
 @pytest.fixture
@@ -164,7 +164,7 @@ def snapshot(tmp_path: Path) -> Path:
         target = folder / prefix / "team" / f"{prefix}-{int(number):03}-made-up-title.md"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.touch()
-    for other in ["index.md", "ac/context.md", "ac/team/index.md"]:
+    for other in ["index.md", "cl/context.md", "cl/team/index.md"]:
         (folder / other).touch()
     return folder
 
@@ -175,17 +175,17 @@ def test_nested_and_padded_story_files_match(snapshot: Path) -> None:
 
 
 def test_story_numbers_compare_by_value(broken: Breaker, snapshot: Path) -> None:
-    assert problems(broken(SET_FILE, "story: AC-01", "story: AC-001"), stories=snapshot) == []
-    found = problems(broken(SET_FILE, "story: AC-01", "story: AC-10"), stories=snapshot)
-    assert found == ["row E01: relevant.0.story: no story file for AC-10"]
+    assert problems(broken(SET_FILE, "story: CL-01", "story: CL-001"), stories=snapshot) == []
+    found = problems(broken(SET_FILE, "story: CL-01", "story: CL-10"), stories=snapshot)
+    assert found == ["row E01: relevant.0.story: no story file for CL-10"]
 
 
 def test_two_files_for_one_story_are_a_problem(snapshot: Path) -> None:
-    first = snapshot / "ac" / "team" / "ac-001-made-up-title.md"
-    second = snapshot / "gl" / "AC-01-copy.md"
+    first = snapshot / "cl" / "team" / "cl-001-made-up-title.md"
+    second = snapshot / "lo" / "CL-01-copy.md"
     second.touch()
     found = validate_files(SET_FILE, [], snapshot)
-    assert [str(problem) for problem in found] == [f"{second}: same story as {first} (AC-01)"]
+    assert [str(problem) for problem in found] == [f"{second}: same story as {first} (CL-01)"]
 
 
 def test_a_folder_without_stories_is_a_problem(tmp_path: Path) -> None:

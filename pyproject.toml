@@ -20,14 +20,21 @@ story-bank = "story_search.cli:main"
 dev = [
     "pyright>=1.1.414",
     "pytest>=9",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17",
     "squawk-cli>=2.75.0",
-    "types-pyyaml>=6.0.12.20261220",
+    "types-pyyaml>=6.0.12.20261206",
 ]
 
 [build-system]
 requires = ["uv_build>=0.13.15,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv]
+# Take no version younger than 7 days. If an urgent security fix is younger, exempt that
+# package by name up to the fix's upload time, and remove the entry a week later:
+# exclude-newer-package = { some-package = "2026-01-31T12:00:00Z" }
+exclude-newer = "7 days"
 
 [tool.uv.build-backend]
 module-name = "story_search"
@@ -53,3 +60,11 @@ venv = ".venv"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--strict-markers", "-ra"]
+
+[tool.coverage.run]
+branch = true
+source = ["story_search"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 80

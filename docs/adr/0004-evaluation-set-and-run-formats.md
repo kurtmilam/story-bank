@@ -19,7 +19,7 @@ One YAML file. Example: `tests/fixtures/eval/eval-set.yaml`.
 | `rows[].id` | `E01`, `E02`, …; unique |
 | `rows[].requirement` | The requirement as posted, in any language |
 | `rows[].language` | `en` or `de` |
-| `rows[].source` | Application folder name and requirement number, e.g. `acme-backend-lead R3` |
+| `rows[].source` | Application folder name and requirement number, e.g. `example-freight-backend-lead R3` |
 | `rows[].type` | `must`, `nice` or `"-"`; the dash needs quotes in YAML |
 | `rows[].relevant` | At least one `{story, grade}`, with no story twice; `grade` is `strong` or `partial` |
 
@@ -45,7 +45,7 @@ One YAML file per run, named `YYYY-MM-DD-<method>.yaml`. Example: `tests/fixture
 
 `--stories` also checks that each story ID has a file in a snapshot folder:
 - It searches the folder and its subfolders for files named `<ID>-*.md`, or `<ID>.md` as in the test fixtures. Other files, such as `index.md`, are ignored.
-- IDs are compared by prefix, in upper or lower case, and by the number's value: snapshot files pad the number to three digits (`ac-001-….md`), the YAML files don't have to (`AC-01`).
+- IDs are compared by prefix, in upper or lower case, and by the number's value: snapshot files pad the number to three digits (`cl-001-….md`), the YAML files don't have to (`CL-01`).
 - Two files for the same story are an error, whether or not the set or a run uses that story.
 
 ### Metric

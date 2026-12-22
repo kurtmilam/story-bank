@@ -92,7 +92,7 @@ def check_run_stories(path: Path, run: SearchRun, known: Set[StoryKey]) -> list[
 
 
 def story_key(story_id: str) -> StoryKey:
-    """Prefix and number, so AC-01, AC-001 and ac-001 are the same story."""
+    """Prefix and number, so CL-01, CL-001 and cl-001 are the same story."""
     prefix, number = story_id.split("-")
     return prefix.upper(), int(number)
 

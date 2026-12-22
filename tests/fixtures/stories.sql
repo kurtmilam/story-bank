@@ -5,9 +5,9 @@ INSERT INTO story (
     sto_code, sto_employer, sto_title, sto_last_updated, sto_status, sto_status_date, sto_period, sto_year_start, sto_year_end, sto_level, sto_what_happened, sto_result, sto_related, sto_note, sto_uses, sto_tags, sto_source, sto_content_hash
 ) VALUES
 (
-    'AC-01',
-    'Acorn Cloud',
-    'Cut checkout latency with PostgreSQL query tuning',
+    'CL-01',
+    'Example Cloud',
+    'Sped up a slow customer console with PostgreSQL query tuning',
     '2026-02-03 10:15'::timestamp AT TIME ZONE 'Europe/Vienna',
     'confirmed',
     NULL,
@@ -15,18 +15,18 @@ INSERT INTO story (
     2018,
     2018,
     'Senior engineer',
-    'Checkout pages at Acorn Cloud slowed to several seconds at peak load. I profiled the slowest PostgreSQL queries, added two composite indexes, rewrote an N+1 query in the order service and moved a nightly report onto a read replica.',
-    'Median checkout latency fell from 2.4 s to 380 ms; peak database CPU dropped by about 40 %.',
+    'The customer console at Example Cloud took several seconds to list a large account''s servers. I profiled the slowest PostgreSQL queries, added two composite indexes, rewrote an N+1 query in the inventory service and moved a nightly usage report onto a read replica.',
+    'The median load time of the server list fell from 3.1 s to 450 ms; peak database CPU dropped by about a third.',
     NULL,
     NULL,
     ARRAY['resume', 'interview']::text[],
     ARRAY['postgresql', 'performance', 'backend']::text[],
     'Team retrospective notes, 2018',
-    '809684c4996e80babacd13cf8eb293c39f98dfa8c11cb74c584f38be65761489'
+    '958db4e201131e98a6feb9eedb936d3804a21cad51cf2de42a473f39c84456b0'
 ),
 (
-    'AC-02',
-    'Acorn Cloud',
+    'CL-02',
+    'Example Cloud',
     'Mentored two junior engineers through their first on-call rotation',
     '2026-02-03 10:40'::timestamp AT TIME ZONE 'Europe/Vienna',
     'pre-filled',
@@ -35,18 +35,18 @@ INSERT INTO story (
     2019,
     2019,
     'Senior engineer',
-    'Two new engineers joined the payments team and were due to go on call within three months. I paired with each of them weekly, wrote runbooks for the five most common alerts and shadowed their first shifts.',
+    'Two new engineers joined the platform team and were due to go on call within three months. I paired with each of them weekly, wrote runbooks for the five most common alerts and shadowed their first shifts.',
     'Both ran their first rotations alone; pages escalated to seniors fell from eleven to three per month.',
-    'AC-03',
+    'CL-03',
     NULL,
     ARRAY['interview', 'cover letter']::text[],
     ARRAY['mentoring', 'incident-response', 'leadership']::text[],
     'Own notes',
-    '8df861992374bead1aecec493926d1a3052ee870f67a2714b7fb2a32e636421f'
+    'cefe5a31f284ff23fe28d0d9514636f2da592553bbca3769333221c56011b483'
 ),
 (
-    'AC-03',
-    'Acorn Cloud',
+    'CL-03',
+    'Example Cloud',
     'Led the incident response for a multi-region outage',
     '2026-03-11 16:05'::timestamp AT TIME ZONE 'Europe/Vienna',
     'deepened',
@@ -57,16 +57,16 @@ INSERT INTO story (
     'Staff engineer',
     'A certificate rotation went wrong and took down the API gateway in two of three regions on a Friday evening. I took the incident commander role, split the responders into a mitigation group and a communication group, and kept a written timeline in the incident channel. We failed traffic over to the healthy region within forty minutes, then restored the other two regions one at a time while watching error rates. Over the following weeks I ran the blameless review, which found that rotation was a manual twelve-step process run by whoever was free. I proposed automating it, wrote the design, and led the three engineers who built it: certificates are now rotated by a scheduled job, checked in a staging region first, and rolled back automatically if health checks fail. I also set up a quarterly game day where the team practises a regional failover, and rewrote the incident commander guide based on what we learned.',
     'Full recovery in 2 h 10 min; no certificate-related outages in the following two years; failover time in game days fell from 40 to 12 minutes.',
-    'AC-02',
+    'CL-02',
     'Customer-facing status page updates were handled by support; I only supplied the technical summaries.',
     ARRAY['resume', 'cover letter', 'interview']::text[],
     ARRAY['incident-response', 'leadership', 'reliability', 'automation']::text[],
     'Incident review document and game day reports',
-    'fd57bf48ccbffc95fef3adc4d09f942ed8856a63bbe3a5630c47c4258047a1c3'
+    'b78b5dc0932720c829aa7f0c8268d78c771e919042040f1df56ca4aa326adaf3'
 ),
 (
-    'GL-01',
-    'Glimmerline Logistics',
+    'LO-01',
+    'Example Logistics',
     'Migrated shipment tracking from MySQL to PostgreSQL',
     '2026-02-10 09:30'::timestamp AT TIME ZONE 'Europe/Vienna',
     'confirmed',
@@ -75,18 +75,18 @@ INSERT INTO story (
     2020,
     2021,
     'Staff engineer',
-    'Glimmerline Logistics ran shipment tracking on an ageing MySQL cluster with no room to grow. I planned a migration to PostgreSQL with dual writes, a backfill job and a per-customer cut-over switch, and led a team of four through it.',
+    'Example Logistics ran shipment tracking on an ageing MySQL cluster with no room to grow. I planned a migration to PostgreSQL with dual writes, a backfill job and a per-customer cut-over switch, and led a team of four through it.',
     'Migrated 1.2 billion tracking events with no downtime; storage costs fell by a third.',
     NULL,
     NULL,
     ARRAY['resume', 'interview']::text[],
     ARRAY['postgresql', 'migration', 'leadership', 'backend']::text[],
     'Project closing report',
-    '52395f8b731084baa62128973d60db104c05e32c5206f03f3b197443712bd5b9'
+    '9984a54ab694ed68945a8a00a964afc0b935614029d798726835eaf409deaeea'
 ),
 (
-    'GL-02',
-    'Glimmerline Logistics',
+    'LO-02',
+    'Example Logistics',
     'Introduced typed API contracts between teams',
     '2026-02-10 09:55'::timestamp AT TIME ZONE 'Europe/Vienna',
     'pre-filled',
@@ -102,11 +102,11 @@ INSERT INTO story (
     ARRAY['interview']::text[],
     ARRAY['api-design', 'collaboration', 'ci']::text[],
     'Own notes',
-    '9debe44a2d9e331d0b55ebfb793549c49a61d56a9fb013540ca632dc4221fded'
+    '43135e2f3b76a3cee506b3a735c96a6ca335d8a69662b6c7ade881354ea8b9eb'
 ),
 (
-    'GL-03',
-    'Glimmerline Logistics',
+    'LO-03',
+    'Example Logistics',
     'Built a route-planning service in Python',
     '2026-03-02 14:20'::timestamp AT TIME ZONE 'Europe/Vienna',
     'confirmed',
@@ -122,11 +122,11 @@ INSERT INTO story (
     ARRAY['resume', 'cover letter', 'interview']::text[],
     ARRAY['python', 'backend', 'api-design']::text[],
     'Pilot evaluation report',
-    'eea22dca6dc60e7e35c833f47f48bef71e3da945db7cdc6dde3303cf0b012505'
+    '7e45dd301077fb138cab4df67fdf8ee4f42dc1b71445ea9fbaaef4573119d7b1'
 ),
 (
-    'TH-01',
-    'Tidewater Health',
+    'RO-01',
+    'Example Robotics',
     'Set up the engineering hiring process',
     '2026-03-20 11:00'::timestamp AT TIME ZONE 'Europe/Vienna',
     'deepened',
@@ -135,18 +135,18 @@ INSERT INTO story (
     2022,
     2023,
     'Engineering manager',
-    'Tidewater Health planned to grow from six to fifteen engineers within a year, with no defined hiring process. I wrote the job profiles, designed a structured interview with a take-home exercise and scoring guides, and trained eight interviewers.',
+    'Example Robotics planned to grow from six to fifteen engineers within a year, with no defined hiring process. I wrote the job profiles, designed a structured interview with a take-home exercise and scoring guides, and trained eight interviewers.',
     'Hired nine engineers in seven months; offer acceptance rose from 50 % to 80 %.',
     NULL,
     NULL,
     ARRAY['resume', 'cover letter', 'interview']::text[],
     ARRAY['hiring', 'leadership', 'mentoring']::text[],
     'People team summary, 2023',
-    'a454dd0a23de0a2d791e49226203ce002a06fceca46bd2165809221db819962b'
+    'f3a0856d9fdf24c66af9036f4e6fb4d780b99c9b5ff6b486182aa947b52aba5b'
 ),
 (
-    'TH-02',
-    'Tidewater Health',
+    'RO-02',
+    'Example Robotics',
     'Reduced flaky tests in the continuous integration pipeline',
     '2026-03-20 11:25'::timestamp AT TIME ZONE 'Europe/Vienna',
     'confirmed',
@@ -162,12 +162,12 @@ INSERT INTO story (
     ARRAY['resume', 'interview']::text[],
     ARRAY['ci', 'testing', 'postgresql', 'performance']::text[],
     'Engineering metrics dashboard export',
-    '1e0a4ccdfb6cd18a539b78db9d5c1bc84f6c3cb633d313d17d2eee50010f3464'
+    '59cafe6afe3b7fc83102d39a7442ebdebcd7a6969501fc3496443235f5853c84'
 ),
 (
-    'TH-03',
-    'Tidewater Health',
-    'Negotiated a data-processing agreement with a hospital partner',
+    'RO-03',
+    'Example Robotics',
+    'Agreed with a warehouse operator how robot camera footage may be used',
     '2026-04-01 08:45'::timestamp AT TIME ZONE 'Europe/Vienna',
     'pre-filled',
     NULL,
@@ -175,12 +175,12 @@ INSERT INTO story (
     2023,
     2024,
     'Engineering manager',
-    'A hospital partner required a data-processing agreement before sharing appointment data. I represented engineering in the talks with their legal and IT teams, documented our data flows and agreed on pseudonymisation before data left their network.',
-    'Agreement signed in four months; the integration went live on schedule.',
-    'TH-01',
+    'Our test robots filmed the aisles of a warehouse where people were working, and the operator stopped the trial until the use of the footage was settled. I spoke for engineering in the talks with the operator''s data protection officer and staff representatives, mapped where each recording went, and had faces blurred on the robot before any footage left the site.',
+    'The trial resumed after seven weeks under written rules on privacy; recordings are now deleted after 30 days.',
+    'RO-01',
     NULL,
     ARRAY['cover letter', 'interview']::text[],
     ARRAY['collaboration', 'privacy', 'stakeholder-management']::text[],
     'Own notes',
-    '7bf73b88f6a0dcdac921cb96c723dffff639cd3d2d401dfe5e79b5cb4d89d559'
+    '948b7a77476bc23da33d25d42dc6cf201de017ddc73ffe4a6665b812b833182d'
 );
