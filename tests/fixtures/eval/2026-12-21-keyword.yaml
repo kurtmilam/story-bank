@@ -5,9 +5,9 @@ snapshot: 2026-12-20
 set_version: 1
 note: Fictional results, not produced by a search.
 results:
-  - {row: E01, stories: [AC-01, GL-01, TH-02]}
-  - {row: E02, stories: [GL-03, GL-02, AC-01, GL-01, TH-02], skipped_non_story_hits: 2}
+  - {row: E01, stories: [CL-01, LO-01, RO-02]}
+  - {row: E02, stories: [LO-03, LO-02, CL-01, LO-01, RO-02], skipped_non_story_hits: 2}
   - {row: E03, stories: []}
   - {row: E04, stories: [], skipped_non_story_hits: 0}
-  - {row: E05, stories: [AC-03]}
-  - {row: E06, stories: [TH-02, AC-01]}
+  - {row: E05, stories: [CL-03]}
+  - {row: E06, stories: [RO-02, CL-01]}

@@ -47,12 +47,12 @@ def test_keyword_search_finds_stemmed_words(stories: Connection) -> None:
         "SELECT sto_code FROM story WHERE sto_search_vector @@ websearch_to_tsquery('english', %s)",
         "migrating PostgreSQL",
     )
-    assert found == {"GL-01"}
+    assert found == {"LO-01"}
 
 
 def test_tags_filter(stories: Connection) -> None:
     found = codes(stories, "SELECT sto_code FROM story WHERE sto_tags @> %s", ["leadership"])
-    assert found == {"AC-02", "AC-03", "GL-01", "TH-01"}
+    assert found == {"CL-02", "CL-03", "LO-01", "RO-01"}
 
 
 def test_years_filter(stories: Connection) -> None:
@@ -62,4 +62,4 @@ def test_years_filter(stories: Connection) -> None:
         2021,
         2021,
     )
-    assert found == {"GL-01", "GL-02", "GL-03"}
+    assert found == {"LO-01", "LO-02", "LO-03"}

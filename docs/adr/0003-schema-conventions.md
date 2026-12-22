@@ -27,4 +27,4 @@ These conventions are shared by all of the owner's projects. This record lists t
 | `story_embedding` | `ste` |
 
 ## Consequences
-This departs from the first design, where the story's natural ID (e.g. "AC-01") was the primary key: it is now `sto_code`, unique, and the import upserts on it. Join results never have clashing column names, which matters because the code uses plain SQL with dict rows.
+This departs from the first design, where the story's natural ID (e.g. "CL-01") was the primary key: it is now `sto_code`, unique, and the import upserts on it. Join results never have clashing column names, which matters because the code uses plain SQL with dict rows.

@@ -47,7 +47,7 @@ type StoryId = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2,}-[0-9]{2,}$"
 """Same pattern as the check on story.sto_code."""
 type Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 type Source = Annotated[str, StringConstraints(pattern=r"^\S+ R[0-9]+$")]
-"""Application folder name and requirement number, e.g. "acme-backend-lead R3"."""
+"""Application folder name and requirement number, e.g. "example-freight-backend-lead R3"."""
 type PositiveInt = Annotated[int, Field(strict=True, ge=1)]
 type Day = Annotated[date, BeforeValidator(_not_a_number)]
 type Moment = Annotated[AwareDatetime, BeforeValidator(_not_a_number)]
