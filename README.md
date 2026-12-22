@@ -52,6 +52,19 @@ The tests create their own database next to `story_bank`, apply the migrations
 with dbmate and drop it at the end; each test runs in a transaction that is
 rolled back.
 
+## Dependency updates
+
+Dependabot opens one grouped pull request a month each for the Python packages
+(`uv.lock`), the GitHub Actions and the Docker image in `compose.yaml`; CI tests
+each of them, taking the database image from `compose.yaml`. Security updates
+for Python packages and Actions come as soon as an advisory is published.
+Dependabot raises no vulnerability alerts for Docker images.
+
+Updated by hand:
+- dbmate (`DBMATE_VERSION` in `.github/workflows/ci.yml`): check it when the
+  monthly pull requests come in.
+- A new PostgreSQL major version (the `-pg19` part of the image tag).
+
 ## Layout
 
 | Path | Contents |
