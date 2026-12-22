@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
@@ -10,30 +11,24 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    services:
-      db:
-        image: pgvector/pgvector:1.0.0-pg19
-        env:
-          POSTGRES_USER: story
-          POSTGRES_PASSWORD: ci-only-password
-          POSTGRES_DB: story_bank
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U story -d story_bank"
-          --health-interval 2s
-          --health-timeout 5s
-          --health-retries 30
     env:
       DATABASE_URL: postgres://story:ci-only-password@127.0.0.1:5432/story_bank?sslmode=disable
       DBMATE_MIGRATIONS_DIR: ./migrations
       DBMATE_NO_DUMP_SCHEMA: "true"
+      # Dependabot doesn't update this: check it by hand when the monthly pull requests come in.
       DBMATE_VERSION: v2.39.0
+      # Read by compose.yaml; must match DATABASE_URL.
+      POSTGRES_USER: story
+      POSTGRES_PASSWORD: ci-only-password
+      POSTGRES_DB: story_bank
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
       - name: Install dependencies
         run: uv sync --locked
+      # The image comes from compose.yaml, so Dependabot's image updates are tested.
+      - name: Start the database with Docker Compose
+        run: docker compose up -d --wait
       - name: Install dbmate
         run: |
           sudo curl -fsSL -o /usr/local/bin/dbmate \

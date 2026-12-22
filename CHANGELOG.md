@@ -16,3 +16,4 @@ All notable changes to this project are documented here. The format is based on
 - Migration linting with squawk in CI; migrations set lock and statement timeouts.
 - Evaluation set and search-run file formats, checked by `story-bank eval validate` (ADR 0004).
 - `story-bank eval validate --stories` searches subfolders, ignores zero-padding in story numbers and reports two files for the same story.
+- Monthly grouped Dependabot updates for Python packages, GitHub Actions and the Docker image; CI starts the database from `compose.yaml` and runs once per push.
